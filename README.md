@@ -1,34 +1,16 @@
-# News Category Classifier: Web App
+# News topic web app
 
-A deployed inference service for the [BBC News classifier](https://github.com/Mubydeji/bbc-news-classifier)
-fine-tuned in a companion notebook. FastAPI backend, static HTML/CSS/JS frontend,
-containerized and deployed to Render. Model weights are hosted on Hugging Face Hub
-and downloaded at container startup.
+A small web app that uses the DistilBERT model from [bbc-news-classifier](https://github.com/Mubydeji/bbc-news-classifier) to sort an article into one of five topics.
 
-**Status:** not deployed yet. Run it locally with the steps below.
+**It is not online yet.** You can run it on your own computer.
 
-**Note:** in the companion notebook's four-way comparison, a simple TF-IDF baseline
-slightly outperformed this fine-tuned DistilBERT model on the held-out test set
-(98.80% vs 97.90%). This app deploys DistilBERT specifically because it demonstrates
-the fine-tuning and deployment pipeline; see the [training repo](https://github.com/Mubydeji/bbc-news-classifier)
-for the full comparison and that honest result.
+In testing, a simple word count method scored a little higher than this model (98.8% against 97.9%). I used DistilBERT here to practise training a model and putting it in an app.
 
-## Architecture
+## How it works
 
-```
-Browser (static frontend)
-        │  POST /classify { text }
-        ▼
-FastAPI app (Render, Docker web service)
-        │  downloads weights from Hugging Face Hub at startup
-        ▼
-DistilBERT (CPU inference)
-        │
-        ▼
-{ predicted_category, probabilities }
-```
+The page sends your text to a FastAPI server. The server gets the model from Hugging Face when it starts and returns the topic, with a chance for each of the five.
 
-## Running locally
+## Run it
 
 ```bash
 pip install -r requirements.txt
@@ -40,22 +22,15 @@ export MODEL_FILENAME="distilbert_news_classifier.pt"
 uvicorn app.main:app --reload
 ```
 
-Visit `http://localhost:8000`.
+Then open `http://localhost:8000`.
 
-## Deploying to Render
+## Put it online with Render
 
-1. Push this repo to GitHub.
-2. On Render: **New +** → **Web Service** → connect this repo.
-3. Render auto-detects the `Dockerfile`. Select the **Free** instance type.
-4. Add environment variables:
-   - `MODEL_REPO_ID` = `muby26/bbc-news-distilbert`
-   - `MODEL_FILENAME` = `distilbert_news_classifier.pt`
-5. Click **Create Web Service**.
+1. On Render, choose New, then Web Service, and connect this repo.
+2. Render finds the `Dockerfile`. Choose the Free plan.
+3. Add `MODEL_REPO_ID` and `MODEL_FILENAME` with the values above.
+4. Click Create Web Service.
 
-## Limitations
+## Limits
 
-Research prototype trained on a single, relatively clean news dataset (BBC News
-Archive, 2,225 articles). Predictions on text very different in style or topic from
-BBC news reporting (informal text, non-English, highly technical jargon, etc.) are
-untested and may be unreliable. See the training repo for full methodology and
-stated limitations.
+The model learned from BBC news only. It may get informal, technical or non-English text wrong.
